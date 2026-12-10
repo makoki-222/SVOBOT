@@ -1,0 +1,2 @@
+# Hosting dependency only. Do not install into the bot's environment on Windows.
+gunicorn==26.2.0; sys_platform != "win32"
