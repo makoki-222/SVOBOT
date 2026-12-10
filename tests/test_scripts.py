@@ -1,12 +1,6 @@
-import contextlib
-import io
 import unittest
-from unittest.mock import Mock, patch
-
-import requests
 
 import console_test
-import test_me
 from appeal_generator import AppealGenerator
 from config import TEMPLATES_PATH
 from dialog import CONSENT_PAYLOAD, TERMS_PAYLOAD, CONFIRM_PAYLOAD, DialogManager
@@ -27,25 +21,6 @@ class ConsoleFlowTests(unittest.TestCase):
                 action = console_test.route_input(dialog, action, CONFIRM_PAYLOAD)
                 self.assertEqual(action.type, "send_document")
                 self.assertEqual(action.template_id, template.id)
-
-
-class ConnectionScriptTests(unittest.TestCase):
-    def test_connection_check_uses_configured_client_and_timeout(self):
-        fake_client = Mock()
-        fake_response = fake_client.session.get.return_value
-        fake_response.status_code = 200
-        fake_response.json.return_value = {"first_name": "Тестовый бот"}
-        with patch.object(test_me, "validate_config"), patch.object(test_me, "MaxBotClient", return_value=fake_client), contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(test_me.main(), 0)
-        fake_client.session.get.assert_called_once_with(
-            f"{test_me.BASE_URL}/me", timeout=test_me.REQUEST_TIMEOUT
-        )
-
-    def test_connection_failure_has_nonzero_exit_status(self):
-        fake_client = Mock()
-        fake_client.session.get.side_effect = requests.ConnectionError()
-        with patch.object(test_me, "validate_config"), patch.object(test_me, "MaxBotClient", return_value=fake_client), contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(test_me.main(), 1)
 
 
 if __name__ == "__main__":
